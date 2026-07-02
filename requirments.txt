@@ -1,0 +1,365 @@
+import streamlit as st
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+
+# -------------------------------------------------
+# Page Configuration
+# -------------------------------------------------
+
+st.set_page_config(
+    page_title="Unemployment Analysis",
+    page_icon="🌍",
+    layout="wide"
+)
+
+
+# -------------------------------------------------
+# Load Dataset
+# -------------------------------------------------
+
+df = pd.read_csv(
+    "data/unemployment_processed.csv"
+)
+
+
+df["Year"] = (
+    df["Year"]
+    .astype(int)
+)
+
+
+
+# -------------------------------------------------
+# Sidebar
+# -------------------------------------------------
+
+st.sidebar.title(
+    "🌍 Unemployment Analysis"
+)
+
+
+st.sidebar.markdown(
+"""
+### About Project
+
+Analyzing global unemployment trends from 1991-2021.
+
+Focus:
+
+- Long term unemployment trends
+- COVID-19 impact
+- Country comparison
+- Recovery analysis
+
+
+Built Using:
+
+- Python
+- Pandas
+- Seaborn
+- Streamlit
+"""
+)
+
+
+
+# -------------------------------------------------
+# Header
+# -------------------------------------------------
+
+st.title(
+    "🌍 Global Unemployment Analysis Dashboard"
+)
+
+
+st.write(
+    "Interactive dashboard to analyze unemployment patterns and COVID-19 impact."
+)
+
+
+
+# -------------------------------------------------
+# KPI Section
+# -------------------------------------------------
+
+col1, col2, col3 = st.columns(3)
+
+
+
+countries = (
+    df["Country Name"]
+    .nunique()
+)
+
+
+average_rate = (
+    df["Unemployment Rate"]
+    .mean()
+)
+
+
+
+latest = df[
+    df["Year"] == df["Year"].max()
+]
+
+
+highest_country = (
+    latest
+    .sort_values(
+        "Unemployment Rate",
+        ascending=False
+    )
+    .iloc[0]["Country Name"]
+)
+
+
+
+col1.metric(
+    "Countries Analyzed",
+    countries
+)
+
+
+col2.metric(
+    "Average Rate",
+    f"{average_rate:.2f}%"
+)
+
+
+col3.metric(
+    "Highest Impact",
+    highest_country
+)
+
+
+
+st.divider()
+
+
+
+# -------------------------------------------------
+# Global Trend
+# -------------------------------------------------
+
+st.subheader(
+    "📈 Global Unemployment Trend"
+)
+
+
+
+global_trend = (
+    df.groupby("Year")
+    ["Unemployment Rate"]
+    .mean()
+    .reset_index()
+)
+
+
+
+fig, ax = plt.subplots(
+    figsize=(10,4)
+)
+
+
+
+sns.lineplot(
+    data=global_trend,
+    x="Year",
+    y="Unemployment Rate",
+    marker="o",
+    ax=ax
+)
+
+
+st.pyplot(fig)
+
+plt.close(fig)
+
+
+
+# -------------------------------------------------
+# COVID Analysis + Top Countries
+# -------------------------------------------------
+
+left,right = st.columns(2)
+
+
+
+with left:
+
+
+    st.subheader(
+        "🔥 COVID Impact Analysis"
+    )
+
+
+    covid = df[
+        df["Year"].isin(
+            [2019,2020,2021]
+        )
+    ]
+
+
+    covid_summary = (
+        covid.groupby("Year")
+        ["Unemployment Rate"]
+        .mean()
+        .reset_index()
+    )
+
+
+    fig,ax = plt.subplots(
+        figsize=(5,3)
+    )
+
+
+    sns.barplot(
+        data=covid_summary,
+        x="Year",
+        y="Unemployment Rate",
+        ax=ax
+    )
+
+
+    st.pyplot(fig)
+
+    plt.close(fig)
+
+
+
+
+with right:
+
+
+    st.subheader(
+        "🌎 Highest Unemployment Countries (2020)"
+    )
+
+
+    top_country = (
+        df[
+            df["Year"] == 2020
+        ]
+        .sort_values(
+            "Unemployment Rate",
+            ascending=False
+        )
+        .head(10)
+    )
+
+
+    fig,ax = plt.subplots(
+        figsize=(5,3)
+    )
+
+
+    sns.barplot(
+        data=top_country,
+        x="Unemployment Rate",
+        y="Country Name",
+        ax=ax
+    )
+
+
+    st.pyplot(fig)
+
+    plt.close(fig)
+
+
+
+
+# -------------------------------------------------
+# Country Analysis
+# -------------------------------------------------
+
+st.divider()
+
+
+st.subheader(
+    "🔍 Country Wise Analysis"
+)
+
+
+
+country = st.selectbox(
+    "Select Country",
+    sorted(
+        df["Country Name"].unique()
+    )
+)
+
+
+
+country_data = df[
+    df["Country Name"] == country
+]
+
+
+
+fig,ax = plt.subplots(
+    figsize=(10,4)
+)
+
+
+
+sns.lineplot(
+    data=country_data,
+    x="Year",
+    y="Unemployment Rate",
+    marker="o",
+    ax=ax
+)
+
+
+
+ax.set_title(
+    f"{country} Unemployment Trend"
+)
+
+
+
+st.pyplot(fig)
+
+plt.close(fig)
+
+
+
+
+# -------------------------------------------------
+# Insights
+# -------------------------------------------------
+
+st.subheader(
+    "💡 Key Insights"
+)
+
+
+
+st.info(
+"""
+✓ Global unemployment changed significantly over the last 30 years.
+
+✓ COVID-19 caused a noticeable unemployment increase in 2020.
+
+✓ Different countries experienced different levels of economic impact.
+
+✓ Recovery trends can be analyzed using historical unemployment patterns.
+"""
+)
+
+
+
+
+# -------------------------------------------------
+# Footer
+# -------------------------------------------------
+
+st.divider()
+
+
+st.caption(
+    "Global Unemployment Analysis | Data Analytics Dashboard"
+)
